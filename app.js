@@ -30,10 +30,11 @@
     {id:'wrath-mechanical', title:'Wrath of the Mechanical Monsters', grades:[7,8], active:true},
     {id:'tempest', title:'The Tempest', grades:[6,7,8], active:true},
     {id:'sleigh-ride', title:'Sleigh Ride', grades:[6,7,8], active:true},
-    {id:'valiance', title:'Valiance', grades:[7,8], active:true},
+    {id:'valiance', title:'Valiance', grades:[6,7,8], active:true},
     {id:'engines-resistance', title:'Engines of Resistance', grades:[7,8], active:true},
-    {id:'conquer-kraken', title:'To Conquer the Kraken', grades:[7,8], active:true},
-    {id:'snakebite', title:'Snakebite!', grades:[6,7,8], active:true}
+    {id:'conquer-kraken', title:'To Conquer the Kraken', grades:[6,7,8], active:true},
+    {id:'snakebite', title:'Snakebite!', grades:[6,7,8], active:true},
+    {id:'christmas-packet', title:'Christmas Packet', grades:[6], active:true}
   ];
 
   const app = document.getElementById('studentApp');
@@ -68,6 +69,22 @@
       const index = list.findIndex(p => p.id === piece.id || slug(p.title) === slug(piece.title));
       if (index >= 0) list[index] = {...list[index], ...piece};
       else list.push({...piece});
+    }
+    // Grade 6 additions: retain existing live titles, IDs and upper-grade assignments.
+    const gradeSixAdditions = [
+      {id:'christmas-packet', title:'Christmas Packet', aliases:['christmas-packet','christmas-play-pack','christmas-play-pack-2018']},
+      {id:'conquer-kraken', title:'To Conquer the Kraken', aliases:['conquer-kraken','conquer-the-kraken','to-conquer-the-kraken']},
+      {id:'valiance', title:'Valiance', aliases:['valiance']}
+    ];
+    for (const piece of gradeSixAdditions) {
+      const index = list.findIndex(p => piece.aliases.includes(slug(p.id)) || piece.aliases.includes(slug(p.title)));
+      if (index >= 0) {
+        const existing = list[index];
+        const grades = existing.active === false ? [] : (Array.isArray(existing.grades) ? existing.grades.map(Number) : []);
+        list[index] = {...existing, grades:[...new Set([...grades,6])].sort((a,b)=>a-b), active:true};
+      } else {
+        list.push({id:piece.id, title:piece.title, grades:[6], active:true});
+      }
     }
     return list;
   }
